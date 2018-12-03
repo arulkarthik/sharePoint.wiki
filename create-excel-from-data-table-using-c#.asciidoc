@@ -1,0 +1,63 @@
+public static void generateExcel(string Filepath,string proc) {
+            DataTable table = new DataTable();
+            DateTime today = DateTime.Today;
+           // DateTime dateTime = DateTime.UtcNow.Date;
+            string ExcelFilePath = Filepath + today.ToString("dd-MM-yyyy")+"T"+DateTime.Now.ToString("HH_mm_ss"); 
+            try
+            {
+
+            
+            using (SqlConnection sqlConnection1 = new SqlConnection(conStrGPC))
+            {
+                SqlCommand cmd = new SqlCommand();
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.CommandText = proc;
+                cmd.Connection = sqlConnection1;
+
+                
+
+                sqlConnection1.Open();
+                SqlDataAdapter da = new SqlDataAdapter(cmd);
+                table = new DataTable();
+                da.Fill(table);// load excel, and create a new workbook
+                Excel.Application excelApp = new Excel.Application();
+                excelApp.Workbooks.Add();
+
+                // single worksheet
+                Excel._Worksheet workSheet = excelApp.ActiveSheet;
+
+                // column headings
+                for (int i = 0; i < table.Columns.Count; i++)
+                {
+                    workSheet.Cells[1, (i + 1)] = table.Columns[i].ColumnName;
+                }
+
+                // rows
+                for (int i = 0; i < table.Rows.Count; i++)
+                {
+                    // to do: format datetime values before printing
+                    for (int j = 0; j < table.Columns.Count; j++)
+                    {
+                        workSheet.Cells[(i + 2), (j + 1)] = table.Rows[i][j];
+                    }
+                }
+                    workSheet.UsedRange.RowHeight = 35;
+                    
+                workSheet.SaveAs(ExcelFilePath);
+                excelApp.Quit();
+                excelApp.Visible = true;
+
+                sqlConnection1.Close();
+              
+        }
+}
+catch (Exception ex)
+            {
+                LogException("Error Occured in Function generateExcel " + ex.Message);
+                
+            }
+
+        }
+use the following dl in your header for access the excel through c#
+
+using Excel = Microsoft.Office.Interop.Excel;
